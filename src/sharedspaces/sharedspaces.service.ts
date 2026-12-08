@@ -24,6 +24,7 @@ import { TSubscribedspacesSort } from "src/typings/types";
 import { ChatRooms } from "src/entities/ChatRooms";
 import { SharedspaceChatRooms } from "src/entities/SharedspaceChatRooms";
 import { RedisClientService } from "src/redisClient/redisClient.service";
+import { UpdateSharedspaceSettingsDTO } from "./dto/update.sharedspace.settings.dto";
 
 @Injectable()
 export class SharedspacesService {
@@ -217,26 +218,31 @@ export class SharedspacesService {
     }
   }
 
-  async updateSharedspaceName(
+  async updateSharedspaceSettings(
     SharedspaceId: string,
-    dto: UpdateSharedspaceNameDTO,
+    dto: UpdateSharedspaceSettingsDTO,
     UserId: string,
   ) {
-    const { name } = dto;
-    
-    const space = await this.sharedspaceFetcher.getSharedspaceById(SharedspaceId);
-
-    if (space.name === name) {
-      throw new ConflictException('동일한 이름으로 바꿀수 없습니다.');
+    if (!Object.keys(dto).length) {
+      throw new BadRequestException(BAD_REQUEST_MESSAGE);
     }
 
-    const isOwner = await this.rolesService.requireOwner(UserId, space.id);
+    const isOwner = await this.rolesService.requireOwner(UserId, SharedspaceId);
 
     if (!isOwner) {
       throw new ForbiddenException(ACCESS_DENIED_MESSAGE);
     }
 
-    await this.sharedspacesRepository.update({ id: space.id }, { name });
+    const space = await this.sharedspaceFetcher.getSharedspaceById(SharedspaceId);
+
+    if (
+      dto.hasOwnProperty('name') &&
+      space.name === dto.name
+    ) {
+      throw new ConflictException('동일한 이름으로 바꿀수 없습니다.');
+    }
+
+    await this.sharedspacesRepository.update({ id: SharedspaceId }, { ...dto });
     await this.sharedspaceFetcher.invalidateSharedspaceCache(SharedspaceId);
   }
 
@@ -283,21 +289,6 @@ export class SharedspacesService {
     } finally {
       await qr.release();
     }
-  }
-
-  async updateSharedspacePrivate(
-    SharedspaceId: string,
-    dto: UpdateSharedspacePrivateDTO,
-    UserId: string,
-  ) {
-    const isOwner = await this.rolesService.requireOwner(UserId, SharedspaceId);
-
-    if (!isOwner) {
-      throw new ForbiddenException(ACCESS_DENIED_MESSAGE);
-    }
-
-    await this.sharedspacesRepository.update({ id: SharedspaceId }, { ...dto });
-    await this.sharedspaceFetcher.invalidateSharedspaceCache(SharedspaceId);
   }
 
   async scheduleSharedspaceDeletion(

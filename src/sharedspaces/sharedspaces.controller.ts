@@ -1,16 +1,15 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { SharedspacesService } from "./sharedspaces.service";
-import { UpdateSharedspaceNameDTO } from "./dto/update.sharedspace.name.dto";
 import { UpdateSharedspaceOwnerDTO } from "./dto/update.sharedspace.owner.dto";
 import { UserId } from "src/common/decorator/userId.decorator";
 import { Users } from "src/entities/Users";
 import { UpdateSharedspaceMemberDTO } from "./dto/update.sharedspace.member.dto";
-import { UpdateSharedspacePrivateDTO } from "./dto/update.sharedspace.private.dto";
 import { JwtAuthGuard, PublicAuthGuard } from "src/auth/authGuard/jwt.auth.guard";
 import { CSRFAuthGuard } from "src/auth/authGuard/csrf.auth.guard";
 import { UUIDv7ValidationPipe } from "src/common/pipe/uuidv7.validation.pipe";
 import { TSubscribedspacesSort } from "src/typings/types";
 import { UUIDv7OrEmptyPipe } from "src/common/pipe/uuidv7OrEmpty.pipe";
+import { UpdateSharedspaceSettingsDTO } from "./dto/update.sharedspace.settings.dto";
 
 @Controller('api/sharedspaces')
 export class SharedspacesController {
@@ -44,13 +43,13 @@ export class SharedspacesController {
   }
 
   @UseGuards(JwtAuthGuard, CSRFAuthGuard)
-  @Patch(':SharedspaceId/name')
-  updateSharedspaceName(
+  @Patch(':SharedspaceId/settings')
+  updateSharedspaceSettings(
     @Param('SharedspaceId', UUIDv7ValidationPipe) SharedspaceId: string,
-    @Body() dto: UpdateSharedspaceNameDTO,
+    @Body() dto: UpdateSharedspaceSettingsDTO,
     @UserId() UserId: string,
   ) {
-    return this.sharedspacesService.updateSharedspaceName(SharedspaceId, dto, UserId);
+    return this.sharedspacesService.updateSharedspaceSettings(SharedspaceId, dto, UserId);
   }
 
   @UseGuards(JwtAuthGuard, CSRFAuthGuard)
@@ -61,16 +60,6 @@ export class SharedspacesController {
     @UserId() UserId: string,
   ) {
     return this.sharedspacesService.updateSharedspaceOwner(SharedspaceId, dto, UserId);
-  }
-
-  @UseGuards(JwtAuthGuard, CSRFAuthGuard)
-  @Patch(':SharedspaceId/private')
-  updateSharedspacePrivate(
-    @Param('SharedspaceId', UUIDv7ValidationPipe) SharedspaceId: string,
-    @Body() dto: UpdateSharedspacePrivateDTO,
-    @UserId() UserId: string,
-  ) {
-    return this.sharedspacesService.updateSharedspacePrivate(SharedspaceId, dto, UserId);
   }
 
   @UseGuards(JwtAuthGuard, CSRFAuthGuard)
