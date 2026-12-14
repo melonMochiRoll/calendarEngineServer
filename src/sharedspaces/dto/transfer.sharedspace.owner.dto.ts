@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsString, IsUUID } from "class-validator";
 
-export class UpdateSharedspaceOwnerDTO {
+export class TransferSharedspaceOwnerDTO {
   
   @IsNotEmpty()
   @IsUUID(7)

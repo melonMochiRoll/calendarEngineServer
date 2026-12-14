@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { SharedspacesService } from "./sharedspaces.service";
-import { UpdateSharedspaceOwnerDTO } from "./dto/update.sharedspace.owner.dto";
+import { TransferSharedspaceOwnerDTO } from "./dto/transfer.sharedspace.owner.dto";
 import { UserId } from "src/common/decorator/userId.decorator";
 import { Users } from "src/entities/Users";
 import { UpdateSharedspaceMemberDTO } from "./dto/update.sharedspace.member.dto";
@@ -54,12 +54,12 @@ export class SharedspacesController {
 
   @UseGuards(JwtAuthGuard, CSRFAuthGuard)
   @Patch(':SharedspaceId/owner')
-  updateSharedspaceOwner(
+  transferSharedspaceOwner(
     @Param('SharedspaceId', UUIDv7ValidationPipe) SharedspaceId: string,
-    @Body() dto: UpdateSharedspaceOwnerDTO,
+    @Body() dto: TransferSharedspaceOwnerDTO,
     @UserId() UserId: string,
   ) {
-    return this.sharedspacesService.updateSharedspaceOwner(SharedspaceId, dto, UserId);
+    return this.sharedspacesService.transferSharedspaceOwner(SharedspaceId, dto, UserId);
   }
 
   @UseGuards(JwtAuthGuard, CSRFAuthGuard)

@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { InjectRepository } from "@nestjs/typeorm";
 import { DataSource, FindOptionsWhere, In, IsNull, LessThan, Repository } from "typeorm";
 import { Sharedspaces } from "src/entities/Sharedspaces";
-import { UpdateSharedspaceOwnerDTO } from "./dto/update.sharedspace.owner.dto";
+import { TransferSharedspaceOwnerDTO } from "./dto/transfer.sharedspace.owner.dto";
 import { SpaceMembers } from "src/entities/SpaceMembers";
 import { Users } from "src/entities/Users";
 import { ACCESS_DENIED_MESSAGE, BAD_REQUEST_MESSAGE, CONFLICT_MESSAGE, CONFLICT_OWNER_MESSAGE, NOT_FOUND_RESOURCE, UNAUTHORIZED_MESSAGE } from "src/common/constant/error.message";
@@ -244,9 +244,9 @@ export class SharedspacesService {
     await this.sharedspaceFetcher.invalidateSharedspaceCache(SharedspaceId);
   }
 
-  async updateSharedspaceOwner(
+  async transferSharedspaceOwner(
     SharedspaceId: string,
-    dto: UpdateSharedspaceOwnerDTO,
+    dto: TransferSharedspaceOwnerDTO,
     UserId: string,
   ) {
     const { newOwnerId } = dto;
