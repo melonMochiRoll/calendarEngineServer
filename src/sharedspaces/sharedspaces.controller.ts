@@ -120,4 +120,15 @@ export class SharedspacesController {
   ) {
     return this.sharedspacesService.searchUsersWithParticipantStatus(SharedspaceId, UserId, query, beforeUserId);
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Get(':SharedspaceId/members/search')
+  searchMembers(
+    @Param('SharedspaceId', UUIDv7ValidationPipe) SharedspaceId: string,
+    @Query('query') query: string,
+    @Query('before', UUIDv7OrEmptyPipe) beforeUserId: string,
+    @UserId() UserId: string,
+  ) {
+    return this.sharedspacesService.searchMembers(SharedspaceId, UserId, query, beforeUserId);
+  }
 }

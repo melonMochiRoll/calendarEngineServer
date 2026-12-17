@@ -681,4 +681,88 @@ export class SharedspacesService {
       hasMoreData,
     };
   }
+
+  async searchMembers(
+    SharedspaceId: string,
+    UserId: string,
+    query: string,
+    beforeUserId: string,
+    limit = 20,
+  ) {
+    const sharedspaceIdBuffer = stringToUUID(SharedspaceId);
+    const idBuffer = stringToUUID(UserId);
+    const beforeUserIdBuffer = stringToUUID(beforeUserId);
+
+    const qb1 = this.spaceMembersRepository
+      .createQueryBuilder('members')
+      .select(['members.SharedspaceId AS SharedspaceId'])
+      .leftJoin('members.User', 'User')
+      .addSelect([
+        'User.id AS id',
+        'User.email AS email',
+        'User.nickname AS nickname',
+      ])
+      .leftJoin('User.ProfileImage', 'ProfileImage')
+      .addSelect(['ProfileImage.path AS ProfileImage'])
+      .where('members.SharedspaceId = :SharedspaceId', { SharedspaceId: sharedspaceIdBuffer })
+      .andWhere('User.email LIKE :email', { email: `${query}%`})
+      .andWhere('User.id != :UserId', { UserId: idBuffer });
+
+    const qb2 = this.spaceMembersRepository
+      .createQueryBuilder('members')
+      .select(['members.SharedspaceId AS SharedspaceId'])
+      .leftJoin('members.User', 'User')
+      .addSelect([
+        'User.id AS id',
+        'User.email AS email',
+        'User.nickname AS nickname',
+      ])
+      .leftJoin('User.ProfileImage', 'ProfileImage')
+      .addSelect(['ProfileImage.path AS ProfileImage'])
+      .where('members.SharedspaceId = :SharedspaceId', { SharedspaceId: sharedspaceIdBuffer })
+      .andWhere('User.nickname LIKE :nickname', { nickname: `${query}%`})
+      .andWhere('User.id != :UserId', { UserId: idBuffer });
+
+    if (beforeUserId) {
+      qb1.andWhere('users.id < :beforeUserId', { beforeUserId: beforeUserIdBuffer });
+      qb2.andWhere('users.id < :beforeUserId', { beforeUserId: beforeUserIdBuffer });
+    }
+
+    const memberRecords = await this.dataSource
+      .createQueryBuilder()
+      .select([
+        'combined.id AS id',
+        'combined.email AS email',
+        'combined.nickname AS nickname',
+        'combined.ProfileImage AS ProfileImage',
+      ])
+      .from(`( (${qb1.getQuery()}) UNION (${qb2.getQuery()}) )`, 'combined')
+      .setParameters({ ...qb1.getParameters(), ...qb2.getParameters() })
+      .orderBy('combined.id', 'DESC')
+      .limit(limit + 1)
+      .getRawMany();
+
+    const hasMoreData = memberRecords.length > limit;
+
+    if (hasMoreData) {
+      memberRecords.pop();
+    }
+
+    const members = memberRecords.map((user) => {
+      const { id, ProfileImage, ...rest } = user;
+      const transformedId = uuidToString(id);
+      const url = getFullImageUrl(ProfileImage);
+
+      return {
+        ...rest,
+        id: transformedId,
+        ProfileImage: url,
+      };
+    });
+
+    return {
+      members,
+      hasMoreData,
+    };
+  }
 }
