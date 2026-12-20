@@ -595,6 +595,7 @@ export class SharedspacesService {
     limit = 10,
   ) {
     const idBuffer = stringToUUID(UserId);
+    const beforeUserIdBuffer = stringToUUID(beforeUserId);
 
     const qb1 = this.usersRepository
       .createQueryBuilder('users')
@@ -623,8 +624,8 @@ export class SharedspacesService {
       .andWhere('users.id != :UserId', { UserId: idBuffer });
 
     if (beforeUserId) {
-      qb1.andWhere('users.id < :beforeUserId', { beforeUserId });
-      qb2.andWhere('users.id < :beforeUserId', { beforeUserId });
+      qb1.andWhere('users.id < :beforeUserId', { beforeUserId: beforeUserIdBuffer });
+      qb2.andWhere('users.id < :beforeUserId', { beforeUserId: beforeUserIdBuffer });
     }
 
     const userRecords = await this.dataSource
