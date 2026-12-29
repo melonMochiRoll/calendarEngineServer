@@ -6,6 +6,7 @@ import { Invites } from "./Invites";
 import { UUIDV7Transformer } from "src/common/transformer/uuidv7Transformer";
 import { SpaceMembers } from "./SpaceMembers";
 import { SharedspaceChatRooms } from "./SharedspaceChatRooms";
+import { Roles } from "./Roles";
 
 @Entity({ name: 'sharedspaces' })
 export class Sharedspaces {
@@ -56,6 +57,9 @@ export class Sharedspaces {
 
   @OneToMany(() => SpaceMembers, spacemembers => spacemembers.Sharedspace)
   Spacemembers: SpaceMembers[];
+
+  @OneToMany(() => Roles, roles => roles.Sharedspace)
+  Roles: Roles[];
 
   @ManyToMany(() => Users, users => users.Sharedspaces)
   Members: Users[];
