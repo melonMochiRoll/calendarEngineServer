@@ -18,20 +18,6 @@ export class RolesService {
     private redisClientService: RedisClientService,
   ) {}
 
-  async initRoles() {
-    const result = await this.rolesRepository
-      .createQueryBuilder()
-      .insert()
-      .values([
-        { id: 1, name: SHAREDSPACE_ROLE.OWNER },
-        { id: 2, name: SHAREDSPACE_ROLE.MEMBER },
-        { id: 3, name: SHAREDSPACE_ROLE.VIEWER },
-      ])
-      .orIgnore()
-      .execute();
-    console.log(result);
-  }
-
   async getRolesArray() {
     const cacheKey = ROLES_ARRAY_KEY;
 
