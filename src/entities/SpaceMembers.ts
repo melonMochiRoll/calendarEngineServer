@@ -16,8 +16,8 @@ export class SpaceMembers {
   @Column({ type: 'binary', name: 'SharedspaceId', length: 16, transformer: new UUIDV7Transformer() })
   SharedspaceId: string;
 
-  @Column({ type: 'int', name: 'RoleId' })
-  RoleId: number;
+  @Column({ type: 'binary', name: 'RoleId', length: 16, transformer: new UUIDV7Transformer() })
+  RoleId: string;
 
   @CreateDateColumn()
   createdAt: Date;

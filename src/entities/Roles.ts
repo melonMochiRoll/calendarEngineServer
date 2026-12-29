@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, OneToMany, PrimaryColumn, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, OneToMany, PrimaryColumn, UpdateDateColumn } from "typeorm";
 import { RolePermissions } from "./RolePermissions";
 import { UUIDV7Transformer } from "src/common/transformer/uuidv7Transformer";
 import { SpaceMembers } from "./SpaceMembers";
@@ -6,8 +6,8 @@ import { Sharedspaces } from "./Sharedspaces";
 
 @Entity({ name: 'roles' })
 export class Roles {
-  @PrimaryGeneratedColumn({ type: 'int', name: 'id' })
-  id: number;
+  @PrimaryColumn({ type: 'binary', name: 'id', length: 16, transformer: new UUIDV7Transformer() })
+  id: string;
 
   @Column({ type: 'varchar', name: 'name', length: 30 })
   name: string;
