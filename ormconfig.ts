@@ -19,6 +19,7 @@ import { Friendships } from 'src/entities/Friendships';
 import { RoomParticipants } from 'src/entities/RoomParticipants';
 import { SharedspaceChatRooms } from 'src/entities/SharedspaceChatRooms';
 import { DmChatRooms } from 'src/entities/DmChatRooms';
+import { RolePermissions } from 'src/entities/RolePermissions';
 
 const dbconfig: DataSourceOptions = {
   type: "mysql",
@@ -59,6 +60,7 @@ export const ormconfig = {
     BatchScheduler,
     Friendships,
     RoomParticipants,
+    RolePermissions,
   ],
 };
 
