@@ -92,3 +92,10 @@ export const ChatToClient = {
 } as const;
 
 export const CACHE_EMPTY_SYMBOL = '$$EMPTY$$';
+
+export const ROLE_PERMISSIONS = {
+  FULL_ACCESS: 'FULL_ACCESS',
+  MANAGE_SPACE: 'manage_space',
+  MANAGE_MEMBERS: 'manage_members',
+  MANAGE_TODOS: 'manage_todos',
+};
