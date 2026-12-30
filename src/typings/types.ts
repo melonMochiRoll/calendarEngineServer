@@ -121,3 +121,10 @@ export type TChatRoomParticipantsDefault = {
   hasMoreData: boolean,
   participantCount: number,
 };
+
+export type TSharedspacePermission = {
+  id: string,
+  UserId: string,
+  SharedspaceId: string,
+  Permissions: string[],
+};
