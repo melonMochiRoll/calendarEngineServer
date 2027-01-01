@@ -132,5 +132,6 @@ export type TSharedspacePermission = {
 export type TSharedspaceRoles = {
   id: string,
   name: string,
+  system_type: string,
   RolePermissions: string[],
 };
