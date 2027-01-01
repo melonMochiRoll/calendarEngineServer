@@ -15,6 +15,9 @@ export class Roles {
   @Column({ type: 'binary', name: 'SharedspaceId', length: 16, transformer: new UUIDV7Transformer() })
   SharedspaceId: string;
 
+  @Column({ type: 'varchar', name: 'system_type', length: 30, nullable: true })
+  system_type: string;
+
   @CreateDateColumn()
   createdAt: Date;
 
