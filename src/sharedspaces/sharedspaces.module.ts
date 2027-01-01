@@ -8,6 +8,7 @@ import { Users } from 'src/entities/Users';
 import { RolesModule } from 'src/roles/roles.module';
 import { SharedspaceFetcher } from './sharedspaces.fetcher';
 import { RedisClientModule } from 'src/redisClient/redisClient.module';
+import { Roles } from 'src/entities/Roles';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { RedisClientModule } from 'src/redisClient/redisClient.module';
       Sharedspaces,
       SpaceMembers,
       Users,
+      Roles,
     ]),
     RolesModule,
     RedisClientModule,
