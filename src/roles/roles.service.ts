@@ -181,4 +181,11 @@ export class RolesService {
     await this.redisClientService.set(cacheKey, permission, 5 * minute);
     return permission;
   }
+
+  async invalidateUserPermissionCache(
+    UserId: string,
+    SharedspaceId: string,
+  ) {
+    await this.redisClientService.del(`user:permission:${UserId}:${SharedspaceId}`);
+  }
 }
