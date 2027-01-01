@@ -137,4 +137,48 @@ export class RolesService {
     const rolesArray = await this.getRolesArray();
     return rolesArray.find(role => role.name === name);
   }
+
+  async getPermission(
+    UserId: string,
+    SharedspaceId: string,
+  ): Promise<string[]> {
+    const cacheKey = `user:permission:${UserId}:${SharedspaceId}`;
+
+    const cachedUserPermission = await this.redisClientService.get<string[]>(cacheKey);
+
+    if (cachedUserPermission) {
+      return cachedUserPermission;
+    }
+
+    const record = await this.spaceMembersRepository.findOne({
+      select: {
+        id: true,
+        Role: {
+          id: true,
+          RolePermissions: {
+            id: true,
+            permission: true,
+          },
+        },
+      },
+      where: {
+        UserId,
+        SharedspaceId,
+      },
+      relations: {
+        Role: {
+          RolePermissions: true,
+        },
+      },
+    });
+
+    const permission = record ?
+      record.Role.RolePermissions.map(per => per.permission) :
+      [];
+
+    const minute = 60000;
+
+    await this.redisClientService.set(cacheKey, permission, 5 * minute);
+    return permission;
+  }
 }
