@@ -141,13 +141,13 @@ export class RolesService {
   async getPermission(
     UserId: string,
     SharedspaceId: string,
-  ): Promise<string[]> {
+  ): Promise<string[] | null> {
     const cacheKey = `user:permission:${UserId}:${SharedspaceId}`;
 
-    const cachedUserPermission = await this.redisClientService.get<string[]>(cacheKey);
+    const cachedUserPermission = await this.redisClientService.get<string[] | typeof CACHE_EMPTY_SYMBOL>(cacheKey);
 
     if (cachedUserPermission) {
-      return cachedUserPermission;
+      return cachedUserPermission === CACHE_EMPTY_SYMBOL ? null : cachedUserPermission;
     }
 
     const record = await this.spaceMembersRepository.findOne({
@@ -172,11 +172,14 @@ export class RolesService {
       },
     });
 
-    const permission = record ?
-      record.Role.RolePermissions.map(per => per.permission) :
-      [];
-
     const minute = 60000;
+
+    if (!record) {
+      await this.redisClientService.set(cacheKey, CACHE_EMPTY_SYMBOL, 1 * minute);
+      return null;
+    }
+
+    const permission = record.Role.RolePermissions.map(per => per.permission);
 
     await this.redisClientService.set(cacheKey, permission, 5 * minute);
     return permission;
